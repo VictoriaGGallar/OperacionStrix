@@ -1,4 +1,0 @@
-INDEX VERSION 1.134+C:\Users\vicky\Desktop\UPO\2ºCurso\OperacionStrix\.metadata\.plugins\org.eclipse.jdt.core
-1951833106.index
-1865797976.index
-2544424407.index

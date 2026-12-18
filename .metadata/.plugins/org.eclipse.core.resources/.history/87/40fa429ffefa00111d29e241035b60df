@@ -1,5 +1,0 @@
-package operacionStrix;
-
-public class Datos {
-//TODO: Leer y validar archivos CSV
-}
