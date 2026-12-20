@@ -36,3 +36,7 @@ out/
 
 # Java
 *.class
+
+# sonarlint
+.metadata
+.sonarlint

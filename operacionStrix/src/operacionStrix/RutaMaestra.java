@@ -1,7 +1,5 @@
 package operacionStrix;
 
-import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -13,16 +11,84 @@ public class RutaMaestra {
         DERECHA
     }
 
-    ;
+    private static int mejorCoste = Integer.MAX_VALUE;
+    private static boolean[][] visitado;
+    private static boolean[][] mejorCamino;
 
-    public static boolean[][] encontrarCamino(int[][] mapa) {
+    public static boolean[][] encontrarCamino(int[][] mapa) throws Exception {
+        int sizeMapa = mapa.length;
+        int costeMin = getMin(mapa);
+
+        mejorCamino = new boolean[sizeMapa][sizeMapa];
+        visitado = new boolean[sizeMapa][sizeMapa];
+        visitado[0][0] = true;
+
+        mejorCoste = calcularSolucionInicialParaPoda(mapa, sizeMapa, costeMin);
+
+        // Backtracking
+        encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0);
+
+        printMat(mejorCamino);
+        return mejorCamino;
+    }
+
+    private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin, int i, int j) throws Exception {
+        // CASO BASE
+        if (i == sizeMapa - 1 && j == sizeMapa - 1) {
+            if (costeAcumulado < mejorCoste) {
+                mejorCoste = costeAcumulado;
+                copy(visitado, mejorCamino);
+            }
+            return;
+        }
+
+        // Añadir y quitar direccion
+        for (Direccion d : new Direccion[]{Direccion.ARRIBA, Direccion.ABAJO, Direccion.IZQUIERDA, Direccion.DERECHA}) {
+            // Calcular coste de celda vecina
+            int newI = i, newJ = j;
+
+            switch (d) {
+                case Direccion.ARRIBA -> newI = i - 1;
+                case Direccion.ABAJO -> newI = i + 1;
+                case Direccion.IZQUIERDA -> newJ = j - 1;
+                case Direccion.DERECHA -> newJ = j + 1;
+                case null, default -> throw new Exception("Algo ha ido mal");
+            }
+
+            if (fueraMapa(newI, newJ, sizeMapa) || visitado[newI][newJ]) continue;
+
+            // acumular coste
+            int g = costeAcumulado + mapa[newI][newJ];
+            int f = calcularCoste(mapa, newI, newJ, sizeMapa, costeAcumulado, costeMin, 1);
+
+
+            if (f > mejorCoste) continue;
+
+            // si el coste sigue siendo menor, visitamos la celda
+            visitado[newI][newJ] = true;
+
+            // recursiva
+            encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ);
+
+            // quitar direccion
+            visitado[newI][newJ] = false;
+        }
+    }
+
+    /**
+     * Calcula una solución inicial mediante greedy, para ser usada como cota superior en el algoritmo de poda.
+     *
+     * @param mapa     El mapa del entorno representado como matriz de enteros
+     * @param sizeMapa El tamaño del mapa (NxN)
+     * @param costeMin El valor mínimo encontrado en el mapa
+     * @return El costo total del camino encontrado con el enfoque greedy
+     */
+    private static int calcularSolucionInicialParaPoda(int[][] mapa, int sizeMapa, int costeMin) {
         if (mapa.length != mapa[0].length)
             throw new IllegalArgumentException("El mapa debe de ser NxN");
 
-        int N = mapa.length;
-
-        boolean[][] visitado = new boolean[N][N];
-        visitado[0][0] = true;
+        boolean[][] visitadoLocal = new boolean[sizeMapa][sizeMapa];
+        visitadoLocal[0][0] = true;
 
         int costeAcumulado = mapa[0][0];
         Map<Direccion, Integer> costeDireccional = new HashMap<>();
@@ -32,14 +98,12 @@ public class RutaMaestra {
         int j = 0;
 
         // Seguimos buscando hasta que llegamos al final o nos quedamos sin iteraciones
-        while (!(i == N - 1 && j == N - 1) && iteraciones < N * N) {
-            // Para cada celda
-
+        while (!(i == sizeMapa - 1 && j == sizeMapa - 1) && iteraciones < sizeMapa * sizeMapa) {
             // Ver cuanto cuestan las celdas vecinas, si no hay, cuesta "infinito"
-            costeDireccional.put(Direccion.ARRIBA, calcularCoste(mapa, i - 1, j, N, costeAcumulado));
-            costeDireccional.put(Direccion.ABAJO, calcularCoste(mapa, i + 1, j, N, costeAcumulado));
-            costeDireccional.put(Direccion.IZQUIERDA, calcularCoste(mapa, i, j - 1, N, costeAcumulado));
-            costeDireccional.put(Direccion.DERECHA, calcularCoste(mapa, i, j + 1, N, costeAcumulado));
+            costeDireccional.put(Direccion.ARRIBA, calcularCoste(mapa, i - 1, j, sizeMapa, costeAcumulado, costeMin, 2));
+            costeDireccional.put(Direccion.ABAJO, calcularCoste(mapa, i + 1, j, sizeMapa, costeAcumulado, costeMin, 2));
+            costeDireccional.put(Direccion.IZQUIERDA, calcularCoste(mapa, i, j - 1, sizeMapa, costeAcumulado, costeMin, 2));
+            costeDireccional.put(Direccion.DERECHA, calcularCoste(mapa, i, j + 1, sizeMapa, costeAcumulado, costeMin, 2));
 
             // Escoger el camino
             boolean encontrado = false;
@@ -49,76 +113,97 @@ public class RutaMaestra {
                 // Actualizar costeAcumulado y visitado
                 switch (mejor) {
                     case ARRIBA -> {
-                        if (!visitado[i - 1][j]) {
+                        if (!visitadoLocal[i - 1][j]) {
                             i--;
                             encontrado = true;
-                        } else {
-                            costeDireccional.remove(Direccion.ARRIBA);
-                        }
+                        } else costeDireccional.remove(Direccion.ARRIBA);
                     }
                     case ABAJO -> {
-                        if (!visitado[i + 1][j]) {
+                        if (!visitadoLocal[i + 1][j]) {
                             i++;
                             encontrado = true;
-                        } else {
-                            costeDireccional.remove(Direccion.ABAJO);
-                        }
+                        } else costeDireccional.remove(Direccion.ABAJO);
                     }
                     case IZQUIERDA -> {
-                        if (!visitado[i][j - 1]) {
+                        if (!visitadoLocal[i][j - 1]) {
                             j--;
                             encontrado = true;
-                        } else {
-                            costeDireccional.remove(Direccion.IZQUIERDA);
-                        }
+                        } else costeDireccional.remove(Direccion.IZQUIERDA);
                     }
                     case DERECHA -> {
-                        if (!visitado[i][j + 1]) {
+                        if (!visitadoLocal[i][j + 1]) {
                             j++;
                             encontrado = true;
-                        } else {
-                            costeDireccional.remove(Direccion.DERECHA);
-                        }
+                        } else costeDireccional.remove(Direccion.DERECHA);
                     }
                     case null, default -> {
-                        System.out.println("Como hemos llegado aqui?");
+                        System.out.println("Nos hemos quedado encerradas?");
+                        return Integer.MAX_VALUE;
                     }
                 }
             }
 
             costeAcumulado += mapa[i][j];
-            visitado[i][j] = true;
+            visitadoLocal[i][j] = true;
             iteraciones++;
         }
 
-        printMat(mapa);
-        System.out.println("----------------------");
-        printMat(visitado);
+        // System.out.println("Greedy: coste = " + costeAcumulado);
+        // printMat(visitadoLocal);
+        // System.out.println("-------------");
 
-        return visitado;
+        copy(visitadoLocal, mejorCamino);
+        return costeAcumulado;
     }
 
-    // Para cada direccion se calcula, costeActual + costeCelda + distancia hasta salida
-    private static int calcularCoste(int[][] mapa, int ni, int nj, int N, int costeAcumulado) {
-        if (ni < 0 || ni >= N || nj < 0 || nj >= N)
-            return Integer.MAX_VALUE;
+    /**
+     * Calcula el coste total para una celda dada, considerando el coste acumulado,
+     * el coste de la celda y la heurística hasta la salida.
+     *
+     * @param mapa           El mapa del entorno
+     * @param i              La coordenada i (fila) de la celda
+     * @param j              La coordenada j (columna) de la celda
+     * @param sizeMapa       El tamaño del mapa (NxN)
+     * @param costeAcumulado El coste acumulado hasta llegar a esta celda
+     * @param costeMin       El valor mínimo encontrado en el mapa
+     * @return El coste total calculado para la celda, o Integer.MAX_VALUE si está fuera de los límites
+     */
+    private static int calcularCoste(int[][] mapa, int i, int j, int sizeMapa, int costeAcumulado, int costeMin, int weight) {
+        if (fueraMapa(i, j, sizeMapa)) return Integer.MAX_VALUE;
 
-        int h = (Math.abs(N - ni) + Math.abs(N - nj));
-        return costeAcumulado + mapa[ni][nj] + (N - ni + N - nj) + h;
+        int g = costeAcumulado + mapa[i][j];
+        int h = (Math.abs(sizeMapa - 1 - i) + Math.abs(sizeMapa - 1 - j)) * costeMin;
+        return g + weight * h;
     }
 
+    private static boolean fueraMapa(int i, int j, int sizeMapa) {
+        return i < 0 || i >= sizeMapa || j < 0 || j >= sizeMapa;
+    }
+
+    /**
+     * Calcula la dirección con el coste mínimo entre todas las direcciones disponibles.
+     *
+     * @param costes Mapa que contiene las direcciones como claves y sus respectivos costes como valores
+     * @return La dirección con el costo mínimo, o null si no hay direcciones disponibles
+     */
     private static Direccion calcularMejorDireccion(Map<Direccion, Integer> costes) {
-        // Comparamos todos los values y nos quedamos con la key del valor mas pequeño
-        return Collections.min(costes.entrySet(), (o1, o2) -> o1.getValue() - o2.getValue()).getKey();
+        // return Collections.min(costes.entrySet(), (o1, o2) -> o1.getValue() - o2.getValue()).getKey();
+
+        Direccion mejorDireccion = null;
+        int mejorCoste = Integer.MAX_VALUE;
+
+        for (Map.Entry<Direccion, Integer> entry : costes.entrySet()) {
+            if (entry.getValue() < mejorCoste) {
+                mejorCoste = entry.getValue();
+                mejorDireccion = entry.getKey();
+            }
+        }
+
+        return mejorDireccion;
     }
 
-    private static void printMat(int[][] mat) {
-        for (int[] i : mat) {
-            for (int j : i)
-                System.out.printf("%d ", j);
-            System.out.println();
-        }
-    }
+    // ====== Funciones Auxiliares ======
+    // Todo: deberiamos hacer su propia clase?
 
     private static void printMat(boolean[][] mat) {
         for (boolean[] i : mat) {
@@ -126,6 +211,26 @@ public class RutaMaestra {
                 System.out.printf("%s ", j ? "#" : ".");
             System.out.println();
         }
+    }
+
+    private static int getMin(int[][] mapa) {
+        int min = Integer.MAX_VALUE;
+
+        for (int[] i : mapa)
+            for (int j : i)
+                if (j < min)
+                    min = j;
+
+        return min;
+    }
+
+    /**
+     * Copia todos los elementos de A en B
+     */
+    private static void copy(boolean[][] a, boolean[][] b) {
+        for (int i = 0; i < a.length; i++)
+            for (int j = 0; j < a[i].length; j++)
+                b[i][j] = a[i][j];
     }
 }
 
