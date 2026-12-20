@@ -11,6 +11,7 @@
 
 # Eclipse
 .metadata/
+.metadata_backup/
 .settings/
 bin/
 
@@ -33,3 +34,9 @@ out/
 # Errores de la máquina virtual
 hs_err_pid*
 replay_pid*
+
+# SonarLint / SonarQube
+.sonarlint/
+.sonar/
+.scannerwork/
+.settings/org.sonarlint.eclipse.core.prefs
