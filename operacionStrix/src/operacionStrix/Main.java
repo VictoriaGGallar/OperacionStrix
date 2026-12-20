@@ -10,6 +10,8 @@ public class Main {
             int[][] mapa = leerCSV("datos/mapa.csv");
 
             RutaMaestra.encontrarCamino(mapa);
+            System.out.println("-----------");
+            CorredoresVigilados.encontrarCamino(mapa);
 
         } catch (IOException | NumberFormatException e) {
             System.out.println("Error: " + e.getMessage());

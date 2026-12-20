@@ -4,16 +4,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class RutaMaestra {
-    private enum Direccion {
-        ARRIBA,
-        ABAJO,
-        IZQUIERDA,
-        DERECHA
-    }
-
     private static int mejorCoste = Integer.MAX_VALUE;
     private static boolean[][] visitado;
     private static boolean[][] mejorCamino;
+    private static boolean podaActivada = true;
+
+    public static void activarPoda() {
+        podaActivada = true;
+    }
+
+    public static void desactivarPoda() {
+        podaActivada = false;
+    }
 
     public static boolean[][] encontrarCamino(int[][] mapa) {
         int sizeMapa = mapa.length;
@@ -61,7 +63,7 @@ public class RutaMaestra {
             int f = calcularCoste(mapa, newI, newJ, sizeMapa, costeAcumulado, costeMin, 1);
 
             // Poda: si el coste estimado supera la mejor solución actual, descartar
-            if (f > mejorCoste) continue;
+            if (podaActivada && f > mejorCoste) continue;
 
             // Marcar celda como visitada y explorar recursivamente
             visitado[newI][newJ] = true;
@@ -203,7 +205,7 @@ public class RutaMaestra {
     private static void printMat(boolean[][] mat) {
         for (boolean[] i : mat) {
             for (boolean j : i)
-                System.out.printf("%s ", j ? "#" : ".");
+                System.out.printf("%s ", j ? "\uD83D\uDC1C" : "\uD83D\uDFEB");
             System.out.println();
         }
     }
