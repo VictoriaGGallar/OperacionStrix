@@ -15,7 +15,7 @@ public class RutaMaestra {
     private static boolean[][] visitado;
     private static boolean[][] mejorCamino;
 
-    public static boolean[][] encontrarCamino(int[][] mapa) throws Exception {
+    public static boolean[][] encontrarCamino(int[][] mapa) {
         int sizeMapa = mapa.length;
         int costeMin = getMin(mapa);
 
@@ -32,8 +32,8 @@ public class RutaMaestra {
         return mejorCamino;
     }
 
-    private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin, int i, int j) throws Exception {
-        // CASO BASE
+    private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin, int i, int j) {
+        // Llegamos al destino
         if (i == sizeMapa - 1 && j == sizeMapa - 1) {
             if (costeAcumulado < mejorCoste) {
                 mejorCoste = costeAcumulado;
@@ -42,9 +42,8 @@ public class RutaMaestra {
             return;
         }
 
-        // Añadir y quitar direccion
+        // Probar todas las direcciones posibles
         for (Direccion d : new Direccion[]{Direccion.ARRIBA, Direccion.ABAJO, Direccion.IZQUIERDA, Direccion.DERECHA}) {
-            // Calcular coste de celda vecina
             int newI = i, newJ = j;
 
             switch (d) {
@@ -52,26 +51,22 @@ public class RutaMaestra {
                 case Direccion.ABAJO -> newI = i + 1;
                 case Direccion.IZQUIERDA -> newJ = j - 1;
                 case Direccion.DERECHA -> newJ = j + 1;
-                case null, default -> throw new Exception("Algo ha ido mal");
             }
 
+            // Si la celda es válida y no ha sido visitada
             if (fueraMapa(newI, newJ, sizeMapa) || visitado[newI][newJ]) continue;
 
-            // acumular coste
+            // Calcular el coste de esta nueva celda
             int g = costeAcumulado + mapa[newI][newJ];
             int f = calcularCoste(mapa, newI, newJ, sizeMapa, costeAcumulado, costeMin, 1);
 
-
+            // Poda: si el coste estimado supera la mejor solución actual, descartar
             if (f > mejorCoste) continue;
 
-            // si el coste sigue siendo menor, visitamos la celda
+            // Marcar celda como visitada y explorar recursivamente
             visitado[newI][newJ] = true;
-
-            // recursiva
             encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ);
-
-            // quitar direccion
-            visitado[newI][newJ] = false;
+            visitado[newI][newJ] = false; // Desmarcar para backtracking
         }
     }
 
@@ -176,10 +171,6 @@ public class RutaMaestra {
         return g + weight * h;
     }
 
-    private static boolean fueraMapa(int i, int j, int sizeMapa) {
-        return i < 0 || i >= sizeMapa || j < 0 || j >= sizeMapa;
-    }
-
     /**
      * Calcula la dirección con el coste mínimo entre todas las direcciones disponibles.
      *
@@ -200,6 +191,10 @@ public class RutaMaestra {
         }
 
         return mejorDireccion;
+    }
+
+    private static boolean fueraMapa(int i, int j, int sizeMapa) {
+        return i < 0 || i >= sizeMapa || j < 0 || j >= sizeMapa;
     }
 
     // ====== Funciones Auxiliares ======
