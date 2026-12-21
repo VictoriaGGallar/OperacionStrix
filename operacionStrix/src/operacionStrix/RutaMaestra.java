@@ -34,7 +34,6 @@ public class RutaMaestra {
 
     private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin,
                                            int i, int j, boolean poda) {
-        // Llegamos al destino
         if (i == sizeMapa - 1 && j == sizeMapa - 1) {
             if (costeAcumulado < mejorCoste) {
                 mejorCoste = costeAcumulado;
@@ -43,7 +42,6 @@ public class RutaMaestra {
             return;
         }
 
-        // Probar todas las direcciones posibles
         for (Direccion d : new Direccion[]{Direccion.ARRIBA, Direccion.ABAJO, Direccion.IZQUIERDA, Direccion.DERECHA}) {
             int newI = i, newJ = j;
 
@@ -54,22 +52,18 @@ public class RutaMaestra {
                 case Direccion.DERECHA -> newJ = j + 1;
             }
 
-            // Si la celda es válida y no ha sido visitada
             if (fueraMapa(newI, newJ, sizeMapa) || visitado[newI][newJ]) continue;
 
-            // Calcular el coste de esta nueva celda (g ya se tiene, calculamos h)
+            // Calcular el coste de esta nueva celda
             int g = costeAcumulado + mapa[newI][newJ];
             int h = heuristica(newI, newJ, sizeMapa, costeMin);
             int f = g + h; // No recalculamos g
 
-            // Poda: si el coste estimado supera la mejor solución actual, descartar
-            // La poda es estricta para conservar rutas empatadas
             if (poda && f > mejorCoste) continue;
 
-            // Marcar celda como visitada y explorar recursivamente
             visitado[newI][newJ] = true;
             encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ, poda);
-            visitado[newI][newJ] = false; // Desmarcar para backtracking
+            visitado[newI][newJ] = false;
         }
     }
 
@@ -95,7 +89,6 @@ public class RutaMaestra {
         int i = 0;
         int j = 0;
 
-        // Seguimos buscando hasta que llegamos al final o nos quedamos sin iteraciones
         while (!(i == sizeMapa - 1 && j == sizeMapa - 1) && iteraciones < sizeMapa * sizeMapa) {
             // Ver cuanto cuestan las celdas vecinas, si no hay, cuesta "infinito"
             costeDireccional.put(Direccion.ARRIBA, calcularCoste(mapa, i - 1, j, sizeMapa, costeAcumulado, costeMin, 2));

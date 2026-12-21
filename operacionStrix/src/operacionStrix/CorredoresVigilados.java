@@ -24,7 +24,10 @@ public class CorredoresVigilados {
         int costeMin = getMin(mapa);
 
         interseccion = new boolean[sizeMapa][sizeMapa];
-        for (boolean[] fila : interseccion) Arrays.fill(fila, true);
+        for (int i = 0; i < sizeMapa; i++)
+            for (int j=0; j< sizeMapa;j++)
+                interseccion[i][j] = true;
+
         visitado = new boolean[sizeMapa][sizeMapa];
         visitado[0][0] = true;
 
@@ -39,10 +42,7 @@ public class CorredoresVigilados {
 
     private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin,
                                            int i, int j, boolean poda) {
-
-        // Llegamos al destino
         if (i == sizeMapa - 1 && j == sizeMapa - 1) {
-            // Si hay un nuevo mejor, descartamos lo anterior
             if (costeAcumulado < mejorCoste) {
                 mejorCoste = costeAcumulado;
                 copy(visitado, interseccion);
@@ -52,7 +52,6 @@ public class CorredoresVigilados {
             return;
         }
 
-        // Probar todas las direcciones posibles
         for (Direccion d : new Direccion[]{Direccion.ARRIBA, Direccion.ABAJO, Direccion.IZQUIERDA, Direccion.DERECHA}) {
             int newI = i, newJ = j;
 
@@ -63,22 +62,18 @@ public class CorredoresVigilados {
                 case DERECHA -> newJ = j + 1;
             }
 
-            // Si la celda es válida y no ha sido visitada
             if (fueraMapa(newI, newJ, sizeMapa) || visitado[newI][newJ]) continue;
 
-            // Calcular el coste de esta nueva celda (g ya se tiene, calculamos h)
+            // Calcular el coste de esta nueva celda
             int g = costeAcumulado + mapa[newI][newJ];
             int h = heuristica(newI, newJ, sizeMapa, costeMin);
             int f = g + h; // No recalculamos g
 
-            // Poda: si el coste estimado supera la mejor solución actual, descartar
-            // La poda es estricta para conservar rutas empatadas
             if (poda && f > mejorCoste) continue;
 
-            // Marcar celda como visitada y explorar recursivamente
             visitado[newI][newJ] = true;
             encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ, poda);
-            visitado[newI][newJ] = false; // Desmarcar para backtracking
+            visitado[newI][newJ] = false;
         }
     }
 
@@ -101,11 +96,11 @@ public class CorredoresVigilados {
         int costeAcumulado = mapa[0][0];
         Map<Direccion, Integer> costeDireccional = new HashMap<>();
 
+        int iteraciones = 0;
         int i = 0;
         int j = 0;
 
-        // Seguimos buscando hasta que llegamos al final
-        while (!(i == sizeMapa - 1 && j == sizeMapa - 1)) {
+        while (!(i == sizeMapa - 1 && j == sizeMapa - 1) && iteraciones < sizeMapa * sizeMapa) {
             // Ver cuanto cuestan las celdas vecinas, si no hay, cuesta "infinito"
             costeDireccional.put(Direccion.ARRIBA, calcularCoste(mapa, i - 1, j, sizeMapa, costeAcumulado, costeMin, 2));
             costeDireccional.put(Direccion.ABAJO, calcularCoste(mapa, i + 1, j, sizeMapa, costeAcumulado, costeMin, 2));
@@ -152,9 +147,9 @@ public class CorredoresVigilados {
 
             costeAcumulado += mapa[i][j];
             visitadoLocal[i][j] = true;
+            iteraciones++;
         }
 
-        // No se necesita copiar el mejorCamino, ya que no se usa en este método
         return costeAcumulado;
     }
 
