@@ -7,17 +7,13 @@ public class RutaMaestra {
     private static int mejorCoste = Integer.MAX_VALUE;
     private static boolean[][] visitado;
     private static boolean[][] mejorCamino;
-    private static boolean podaActivada = true;
 
-    public static void activarPoda() {
-        podaActivada = true;
-    }
+    public static boolean[][] encontrarCamino(int[][] mapa, boolean poda) {
+        if (mapa == null) throw new IllegalArgumentException("El mapa no puede ser nulo");
+        if (mapa.length == 0) throw new IllegalArgumentException("El mapa no puede estar vacío");
+        if (mapa[0] == null) throw new IllegalArgumentException("Las filas del mapa no pueden ser nulas");
+        if (mapa.length != mapa[0].length) throw new IllegalArgumentException("El mapa debe de ser NxN");
 
-    public static void desactivarPoda() {
-        podaActivada = false;
-    }
-
-    public static boolean[][] encontrarCamino(int[][] mapa) {
         int sizeMapa = mapa.length;
         int costeMin = getMin(mapa);
 
@@ -25,16 +21,19 @@ public class RutaMaestra {
         visitado = new boolean[sizeMapa][sizeMapa];
         visitado[0][0] = true;
 
-        mejorCoste = calcularSolucionInicialParaPoda(mapa, sizeMapa, costeMin);
+        if (poda)
+            mejorCoste = calcularSolucionInicialParaPoda(mapa, sizeMapa, costeMin);
+        else
+            mejorCoste = Integer.MAX_VALUE;
 
         // Backtracking
-        encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0);
+        encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0, poda);
 
-        printMat(mejorCamino);
         return mejorCamino;
     }
 
-    private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin, int i, int j) {
+    private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin,
+                                           int i, int j, boolean poda) {
         // Llegamos al destino
         if (i == sizeMapa - 1 && j == sizeMapa - 1) {
             if (costeAcumulado < mejorCoste) {
@@ -58,16 +57,18 @@ public class RutaMaestra {
             // Si la celda es válida y no ha sido visitada
             if (fueraMapa(newI, newJ, sizeMapa) || visitado[newI][newJ]) continue;
 
-            // Calcular el coste de esta nueva celda
+            // Calcular el coste de esta nueva celda (g ya se tiene, calculamos h)
             int g = costeAcumulado + mapa[newI][newJ];
-            int f = calcularCoste(mapa, newI, newJ, sizeMapa, costeAcumulado, costeMin, 1);
+            int h = heuristica(newI, newJ, sizeMapa, costeMin);
+            int f = g + h; // No recalculamos g
 
             // Poda: si el coste estimado supera la mejor solución actual, descartar
-            if (podaActivada && f > mejorCoste) continue;
+            // La poda es estricta para conservar rutas empatadas
+            if (poda && f > mejorCoste) continue;
 
             // Marcar celda como visitada y explorar recursivamente
             visitado[newI][newJ] = true;
-            encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ);
+            encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ, poda);
             visitado[newI][newJ] = false; // Desmarcar para backtracking
         }
     }
@@ -145,12 +146,21 @@ public class RutaMaestra {
             iteraciones++;
         }
 
-        // System.out.println("Greedy: coste = " + costeAcumulado);
-        // printMat(visitadoLocal);
-        // System.out.println("-------------");
-
         copy(visitadoLocal, mejorCamino);
         return costeAcumulado;
+    }
+
+    /**
+     * Calcula la heurística (distancia manhattan) para una celda dada hasta la salida.
+     *
+     * @param i        La coordenada i (fila) de la celda
+     * @param j        La coordenada j (columna) de la celda
+     * @param sizeMapa El tamaño del mapa (NxN)
+     * @param costeMin El valor mínimo encontrado en el mapa
+     * @return La heurística calculada para la celda
+     */
+    private static int heuristica(int i, int j, int sizeMapa, int costeMin) {
+        return (Math.abs(sizeMapa - 1 - i) + Math.abs(sizeMapa - 1 - j)) * costeMin;
     }
 
     /**
@@ -169,7 +179,7 @@ public class RutaMaestra {
         if (fueraMapa(i, j, sizeMapa)) return Integer.MAX_VALUE;
 
         int g = costeAcumulado + mapa[i][j];
-        int h = (Math.abs(sizeMapa - 1 - i) + Math.abs(sizeMapa - 1 - j)) * costeMin;
+        int h = heuristica(i, j, sizeMapa, costeMin);
         return g + weight * h;
     }
 

@@ -46,11 +46,11 @@ public class Datos {
 				for (int j = 0; j < columnas; j++) {
 					matriz[i][j] = validarValor(valores[j], archivo, i, j);
 				}
+				i++;
 			}
-			i++;
 		}
 
-		LOGGER.fine("CSV leído correctamente: " + archivo);
+		LOGGER.info("CSV leído correctamente: " + archivo);
 		return matriz;
 	}
 

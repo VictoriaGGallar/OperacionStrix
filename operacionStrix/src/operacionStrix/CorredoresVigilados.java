@@ -11,24 +11,13 @@ public class CorredoresVigilados {
 
     private static int mejorCoste = Integer.MAX_VALUE;
     private static boolean[][] visitado;
-    private static boolean podaActivada = true;
     private static boolean[][] interseccion;
-    private static int llamadasBacktracking = 0;
 
-    public static void activarPoda() {
-        podaActivada = true;
-    }
-
-    public static void desactivarPoda() {
-        podaActivada = false;
-    }
-
-    public static int getLlamadasBacktracking() {
-        return llamadasBacktracking;
-    }
-
-    public static boolean[][] encontrarCamino(int[][] mapa) {
+    public static boolean[][] encontrarCamino(int[][] mapa, boolean poda) {
         // Validación NxN al inicio
+        if (mapa == null) throw new IllegalArgumentException("El mapa no puede ser nulo");
+        if (mapa.length == 0) throw new IllegalArgumentException("El mapa no puede estar vacío");
+        if (mapa[0] == null) throw new IllegalArgumentException("Las filas del mapa no pueden ser nulas");
         if (mapa.length != mapa[0].length) throw new IllegalArgumentException("El mapa debe de ser NxN");
         
         int sizeMapa = mapa.length;
@@ -39,28 +28,25 @@ public class CorredoresVigilados {
         visitado = new boolean[sizeMapa][sizeMapa];
         visitado[0][0] = true;
 
-        mejorCoste = calcularSolucionInicialParaPoda(mapa, sizeMapa, costeMin);
+        if (poda)
+            mejorCoste = calcularSolucionInicialParaPoda(mapa, sizeMapa, costeMin);
 
         // Backtracking
-        llamadasBacktracking = 0; // Reiniciar el contador antes de comenzar
-        encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0);
+        encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0, poda);
         
-        printMat(interseccion); // Debug
-
         return interseccion;
     }
 
-    private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin, int i, int j) {
-        llamadasBacktracking++; // Contador de estados explorados
-        
+    private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin,
+                                           int i, int j, boolean poda) {
+
         // Llegamos al destino
         if (i == sizeMapa - 1 && j == sizeMapa - 1) {
+            // Si hay un nuevo mejor, descartamos lo anterior
             if (costeAcumulado < mejorCoste) {
-                // ruta estrictamente mejor: las anteriores ya no son óptimas
                 mejorCoste = costeAcumulado;
                 copy(visitado, interseccion);
             } else if (costeAcumulado == mejorCoste) {
-                // Intersección de rutas empatadas con poda estricta (solo se mantiene la intersección si hay empate)
                 interseccion(interseccion, visitado, interseccion);
             }
             return;
@@ -87,11 +73,11 @@ public class CorredoresVigilados {
 
             // Poda: si el coste estimado supera la mejor solución actual, descartar
             // La poda es estricta para conservar rutas empatadas
-            if (podaActivada && f > mejorCoste) continue;
+            if (poda && f > mejorCoste) continue;
 
             // Marcar celda como visitada y explorar recursivamente
             visitado[newI][newJ] = true;
-            encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ);
+            encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ, poda);
             visitado[newI][newJ] = false; // Desmarcar para backtracking
         }
     }
@@ -105,6 +91,10 @@ public class CorredoresVigilados {
      * @return El costo total del camino encontrado con el enfoque greedy
      */
     private static int calcularSolucionInicialParaPoda(int[][] mapa, int sizeMapa, int costeMin) {
+        if (mapa == null) throw new IllegalArgumentException("El mapa no puede ser nulo");
+        if (mapa.length == 0) throw new IllegalArgumentException("El mapa no puede estar vacío");
+        if (mapa[0] == null) throw new IllegalArgumentException("Las filas del mapa no pueden ser nulas");
+        
         boolean[][] visitadoLocal = new boolean[sizeMapa][sizeMapa];
         visitadoLocal[0][0] = true;
 
@@ -130,25 +120,25 @@ public class CorredoresVigilados {
                 // Actualizar costeAcumulado y visitado
                 switch (mejor) {
                     case ARRIBA -> {
-                        if (!visitadoLocal[i - 1][j]) {
+                        if (i - 1 >= 0 && !visitadoLocal[i - 1][j]) {
                             i--;
                             encontrado = true;
                         } else costeDireccional.remove(Direccion.ARRIBA);
                     }
                     case ABAJO -> {
-                        if (!visitadoLocal[i + 1][j]) {
+                        if (i + 1 < sizeMapa && !visitadoLocal[i + 1][j]) {
                             i++;
                             encontrado = true;
                         } else costeDireccional.remove(Direccion.ABAJO);
                     }
                     case IZQUIERDA -> {
-                        if (!visitadoLocal[i][j - 1]) {
+                        if (j - 1 >= 0 && !visitadoLocal[i][j - 1]) {
                             j--;
                             encontrado = true;
                         } else costeDireccional.remove(Direccion.IZQUIERDA);
                     }
                     case DERECHA -> {
-                        if (!visitadoLocal[i][j + 1]) {
+                        if (j + 1 < sizeMapa && !visitadoLocal[i][j + 1]) {
                             j++;
                             encontrado = true;
                         } else costeDireccional.remove(Direccion.DERECHA);
@@ -178,7 +168,7 @@ public class CorredoresVigilados {
      * @return La heurística calculada para la celda
      */
     private static int heuristica(int i, int j, int sizeMapa, int costeMin) {
-        return (sizeMapa - 1 - i + sizeMapa - 1 - j) * costeMin;
+        return ((sizeMapa - 1 - i) + (sizeMapa - 1 - j)) * costeMin;
     }
 
     /**
