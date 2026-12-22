@@ -1,9 +1,6 @@
 package operacionStrix;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.logging.Logger;
@@ -159,6 +156,6 @@ public class Datos {
 			bw.newLine();
 		}
 
-		LOGGER.info("CSV escrito correctamente: " + path);
+		// LOGGER.info("CSV escrito correctamente: " + path);
 	}
 }

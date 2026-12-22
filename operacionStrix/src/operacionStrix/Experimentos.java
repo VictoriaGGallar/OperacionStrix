@@ -3,8 +3,8 @@ package operacionStrix;
 import java.util.Random;
 
 public class Experimentos {
-    private static final Random RANDOM = new Random(Long.parseLong("HIJADEPUTA", 36));
-    private static final int ITERACIONES = 5;
+    private static final Random RANDOM = new Random(Long.parseLong("DanielaBock", 36));
+    private static final int ITERACIONES = 3;
 
     public static int[][] genMapa(int size) {
         int[][] map = new int[size][size];
@@ -29,11 +29,10 @@ public class Experimentos {
     /**
      * Mide el tiempo en calcular el camino óptimo usando RutaMaestra
      */
-    public static double medirRutaMaestra(int size) {
+    public static double medirRutaMaestra(int[][] mapa) {
         double tiempoTotal = 0;
 
         for (int i = 0; i < ITERACIONES; i++) {
-            int[][] mapa = genMapa(size);
             
             long inicio = System.nanoTime();
             RutaMaestra.encontrarCamino(mapa, true);
@@ -48,11 +47,10 @@ public class Experimentos {
     /**
      * Mide el tiempo en calcular el camino óptimo usando CorredoresVigilados
      */
-    public static double medirCorredoresVigilados(int size) {
+    public static double medirCorredoresVigilados(int[][] mapa) {
         double tiempoTotal = 0;
 
         for (int i = 0; i < ITERACIONES; i++) {
-            int[][] mapa = genMapa(size);
             
             long inicio = System.nanoTime();
             CorredoresVigilados.encontrarCamino(mapa, true);
@@ -67,16 +65,15 @@ public class Experimentos {
     /**
      * Mide el tiempo en resolver usando ColoniaSuprema
      */
-    public static double medirColoniaSuprema(int size) {
-        String sizeStr = String.format("%dx%d", size, size);
+    public static double medirColoniaSuprema(int[][] mapa, boolean todas, boolean ordenar) {
+        String sizeStr = String.format("%dx%d", mapa.length, mapa[0].length);
         
         double tiempoTotal = 0;
 
         for (int i = 0; i < ITERACIONES; i++) {
-            int[][] mapa = genMapa(size);
             
             long inicio = System.nanoTime();
-            ColoniaSuprema.resolver(mapa, 15, true, true, false, true, true);
+            ColoniaSuprema.resolver(mapa, 15, true, todas, false, ordenar, true);
             long fin = System.nanoTime();
 
             tiempoTotal += fin - inicio;
