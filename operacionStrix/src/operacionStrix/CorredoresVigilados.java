@@ -4,10 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class CorredoresVigilados {
-    private enum Direccion {
-        ARRIBA, ABAJO, IZQUIERDA, DERECHA
-    }
-
     private static int mejorCoste = Integer.MAX_VALUE;
     private static boolean[][] visitado;
     private static boolean[][] interseccion;
@@ -18,13 +14,13 @@ public class CorredoresVigilados {
         if (mapa.length == 0) throw new IllegalArgumentException("El mapa no puede estar vacío");
         if (mapa[0] == null) throw new IllegalArgumentException("Las filas del mapa no pueden ser nulas");
         if (mapa.length != mapa[0].length) throw new IllegalArgumentException("El mapa debe de ser NxN");
-        
+
         int sizeMapa = mapa.length;
         int costeMin = getMin(mapa);
 
         interseccion = new boolean[sizeMapa][sizeMapa];
         for (int i = 0; i < sizeMapa; i++)
-            for (int j=0; j< sizeMapa;j++)
+            for (int j = 0; j < sizeMapa; j++)
                 interseccion[i][j] = true;
 
         visitado = new boolean[sizeMapa][sizeMapa];
@@ -32,10 +28,12 @@ public class CorredoresVigilados {
 
         if (poda)
             mejorCoste = calcularSolucionInicialParaPoda(mapa, sizeMapa, costeMin);
+        else
+            mejorCoste = Integer.MAX_VALUE;
 
         // Backtracking
         encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0, poda);
-        
+
         return interseccion;
     }
 
@@ -88,7 +86,7 @@ public class CorredoresVigilados {
         if (mapa == null) throw new IllegalArgumentException("El mapa no puede ser nulo");
         if (mapa.length == 0) throw new IllegalArgumentException("El mapa no puede estar vacío");
         if (mapa[0] == null) throw new IllegalArgumentException("Las filas del mapa no pueden ser nulas");
-        
+
         boolean[][] visitadoLocal = new boolean[sizeMapa][sizeMapa];
         visitadoLocal[0][0] = true;
 
@@ -214,14 +212,6 @@ public class CorredoresVigilados {
 
     // ====== Funciones Auxiliares ======
     // Todo: deberiamos hacer su propia clase?
-
-    private static void printMat(boolean[][] mat) {
-        for (boolean[] i : mat) {
-            for (boolean j : i)
-                System.out.printf("%s ", j ? "\uD83D\uDC1C" : "\uD83D\uDFEB");
-            System.out.println();
-        }
-    }
 
     private static int getMin(int[][] mapa) {
         int min = Integer.MAX_VALUE;

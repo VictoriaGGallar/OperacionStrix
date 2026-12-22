@@ -26,7 +26,6 @@ public class RutaMaestra {
         else
             mejorCoste = Integer.MAX_VALUE;
 
-        // Backtracking
         encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0, poda);
 
         return mejorCamino;
@@ -204,14 +203,6 @@ public class RutaMaestra {
 
     // ====== Funciones Auxiliares ======
     // Todo: deberiamos hacer su propia clase?
-
-    private static void printMat(boolean[][] mat) {
-        for (boolean[] i : mat) {
-            for (boolean j : i)
-                System.out.printf("%s ", j ? "\uD83D\uDC1C" : "\uD83D\uDFEB");
-            System.out.println();
-        }
-    }
 
     private static int getMin(int[][] mapa) {
         int min = Integer.MAX_VALUE;
