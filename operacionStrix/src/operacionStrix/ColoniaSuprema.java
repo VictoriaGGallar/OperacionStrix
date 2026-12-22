@@ -487,6 +487,7 @@ public class ColoniaSuprema {
                 }
             }
         }
+
         System.out.println("\nPrueba de ceros: 16 soluciones en las 4 variantes (OK)");
     }
 }

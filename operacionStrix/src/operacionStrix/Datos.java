@@ -1,8 +1,11 @@
 package operacionStrix;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.logging.Logger;
 
 public class Datos {
@@ -135,5 +138,27 @@ public class Datos {
 		if (fila < 0 || fila >= mapa.length || columna < 0 || columna >= mapa[0].length) {
 			throw new IOException(archivo + ": coordenada fuera del mapa (" + fila + "," + columna + ")");
 		}
+	}
+
+	public static void escribirEnCsv(boolean append, String path, String fila) throws IOException {
+		if (path == null || path.isBlank()) {
+			throw new IOException("La ruta del CSV no puede estar vacía");
+		}
+		if (fila == null) {
+			throw new IOException(path + ": la fila no puede ser nula");
+		}
+
+		Path ruta = Path.of(path);
+		Path padre = ruta.getParent();
+		if (padre != null) {
+			Files.createDirectories(padre);
+		}
+
+		try (BufferedWriter bw = new BufferedWriter(new FileWriter(ruta.toFile(), append))) {
+			bw.write(fila);
+			bw.newLine();
+		}
+
+		LOGGER.info("CSV escrito correctamente: " + path);
 	}
 }

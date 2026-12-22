@@ -1,6 +1,5 @@
 package operacionStrix;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -139,7 +138,7 @@ public class CorredoresVigilados {
                         } else costeDireccional.remove(Direccion.DERECHA);
                     }
                     case null, default -> {
-                        System.out.println("Nos hemos quedado encerradas?");
+                        //System.out.println("Descartamos Greedy");
                         return Integer.MAX_VALUE;
                     }
                 }
@@ -234,13 +233,10 @@ public class CorredoresVigilados {
         return min;
     }
 
-    /**
-     * Copia todos los elementos de A en B
-     */
-    private static void copy(boolean[][] a, boolean[][] b) {
-        for (int i = 0; i < a.length; i++)
-            for (int j = 0; j < a[i].length; j++)
-                b[i][j] = a[i][j];
+    private static void copy(boolean[][] src, boolean[][] dest) {
+        for (int i = 0; i < src.length; i++)
+            for (int j = 0; j < src[i].length; j++)
+                dest[i][j] = src[i][j];
     }
 
     /**

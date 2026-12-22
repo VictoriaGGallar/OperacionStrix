@@ -1,28 +1,29 @@
 package operacionStrix;
 
-import java.io.IOException;
-
-import static operacionStrix.Datos.leerMapa;
-
 public class Main {
     public static void main(String[] args) {
-        try {
-            int[][] mapa = leerMapa("datos/mapa.csv");
+        System.out.println("Iniciando experimentos de comparación de algoritmos...");
+        
+        // Calentamiento del sistema
+        Experimentos.calentamiento();
+        System.out.println("Calentamiento completado.");
+        
+        // Medir tiempos para diferentes tamaños de mapa
+        int[] tamanios = {2,4,6,8,10,12};
+        
+        System.out.println("\n=== Resultados de comparación ===");
+        System.out.printf("%-10s %-15s %-20s %-15s%n", "Tamaño", "RutaMaestra", "CorredoresVigilados", "ColoniaSuprema");
+        System.out.println("------------------------------------------------------------------------");
 
-            printMat(RutaMaestra.encontrarCamino(mapa, true));
-            System.out.println("-----------");
-            printMat(CorredoresVigilados.encontrarCamino(mapa, true));
+        for (int tam : tamanios) {
+            double tiempoRM = Experimentos.medirRutaMaestra(tam);
+            double tiempoCV = Experimentos.medirCorredoresVigilados(tam);
+            double tiempoCS = Experimentos.medirColoniaSuprema(tam);
 
-        } catch (IOException | NumberFormatException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.out.printf("%-10d %-15.3f %-20.3f %-15.3f%n", 
+                            tam, tiempoRM, tiempoCV, tiempoCS);
         }
-    }
 
-    private static void printMat(boolean[][] mat) {
-        for (boolean[] i : mat) {
-            for (boolean j : i)
-                System.out.printf("%s ", j ? "\uD83D\uDC1C" : "\uD83D\uDFEB");
-            System.out.println();
-        }
+        System.out.println("\nExperimentos completados.");
     }
 }
