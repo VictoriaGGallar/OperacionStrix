@@ -1,7 +1,6 @@
 package operacionStrix;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
 
@@ -9,24 +8,29 @@ public class ColoniaSuprema {
 
     private static boolean poda = true;
     private static boolean validar = true;
+    private static int nSoluciones = 0;
 
     static long nodos = 0;
     static long mInicial = 0;
 
+    public static int getnSoluciones() {
+        return nSoluciones;
+    }
+
     /**
      * Busca uno o todos los subconjuntos de suma M.
      *
-     * @param posicion indice dentro del array orden
-     * @param orden posiciones originales de las celdas (fila * n + columna)
-     * @param objetivo suma que falta para alcanzar M
-     * @param sumaRestante suma de las celdas pendientes de decidir
+     * @param posicion      indice dentro del array orden
+     * @param orden         posiciones originales de las celdas (fila * n + columna)
+     * @param objetivo      suma que falta para alcanzar M
+     * @param sumaRestante  suma de las celdas pendientes de decidir
      * @param seleccionadas conjunto que estamos construyendo
-     * @param todas true para enumerar todas las soluciones
+     * @param todas         true para enumerar todas las soluciones
      * @return numero de soluciones encontradas
      */
     public static long subsetSum(int posicion, int[][] mapa, int[] orden,
-            long objetivo, long sumaRestante, boolean[][] seleccionadas,
-            boolean todas) {
+                                 long objetivo, long sumaRestante, boolean[][] seleccionadas,
+                                 boolean todas) {
 
         nodos++;
 
@@ -93,36 +97,26 @@ public class ColoniaSuprema {
             seleccionadas[fila][columna] = false;
         }
 
+        nSoluciones = (int)(sinCelda + conCelda);
         return sinCelda + conCelda;
-    }
-
-    /**
-     * Variante con la configuracion por defecto.
-     * Por defecto se ordenan las celdas en ambas variantes (con y sin poda) y se verifican todas las soluciones encontradas.
-     */
-    public static long resolver(int[][] mapa, int m,
-            boolean activarPoda, boolean todas) {
-
-        return resolver(mapa, m, activarPoda, todas,
-                true, true);
     }
 
     /**
      * Variante configurable para comparar las optimizaciones por separado.
      * ordenar=false conserva el recorrido original por filas.
      * activarValidacion=true comprueba todas las soluciones.
-     *
+     * <p>
      * Para medir tiempos, usar activarValidacion=false,
      * despues de haber verificado los resultados.
      */
     public static long resolver(int[][] mapa, int m,
-            boolean activarPoda, boolean todas,
-            boolean ordenar, boolean activarValidacion) {
+                                boolean activarPoda, boolean todas,
+                                boolean ordenar, boolean activarValidacion) {
+        nSoluciones = 0;
 
         if (m < 0) {
             throw new IllegalArgumentException("M debe ser no negativo");
         }
-
 
         // Configuramos los atributos una sola vez por busqueda.
         // La recursion consulta poda y validar sin recibirlos como parametros.
@@ -195,7 +189,7 @@ public class ColoniaSuprema {
      * Solo se llama cuando se encuentra una solucion valida.
      */
     private static void validarSolucion(int[][] mapa,
-            boolean[][] seleccionadas) {
+                                        boolean[][] seleccionadas) {
 
         if (validar && !verificar(mapa, seleccionadas, mInicial)) {
             throw new IllegalStateException("Solucion incorrecta");
@@ -204,7 +198,7 @@ public class ColoniaSuprema {
 
     // Comprueba la suma de las celdas elegidas independientemente.
     public static boolean verificar(int[][] mapa,
-            boolean[][] seleccionadas, long m) {
+                                    boolean[][] seleccionadas, long m) {
 
         long suma = 0;
 
@@ -219,17 +213,17 @@ public class ColoniaSuprema {
         return suma == m;
     }
 
-    
+
     //====================== PRUEBAS INDEPENDIENTES ==================================	
-    
+
     /**
      * Mide el coste completo de resolver: incluye preparar el mapa y el
      * orden (si procede), pero no verificar las soluciones.
      * Primero hace 3 iteraciones de calentamiento de la JVM.
      */
     private static double medirTiempoMedio(int[][] mapa, int m,
-            boolean activarPoda, boolean ordenar, boolean todas,
-            long esperado, int repeticiones) {
+                                           boolean activarPoda, boolean ordenar, boolean todas,
+                                           long esperado, int repeticiones) {
 
         for (int i = 0; i < 3; i++) {
             resolver(mapa, m, activarPoda, todas,
@@ -261,7 +255,7 @@ public class ColoniaSuprema {
      * antes de medir. Los tiempos se expresan en nanosegundos.
      */
     public static void compararVariantes(int[][] mapa, int m,
-            long solucionesEsperadas, String rutaCsv) throws IOException {
+                                         long solucionesEsperadas, String rutaCsv) throws IOException {
 
         final int REPETICIONES = 10;
         long unaEsperada = solucionesEsperadas > 0 ? 1 : 0;
@@ -269,17 +263,14 @@ public class ColoniaSuprema {
         // 2 opciones de ordenacion x 2 opciones de poda.
         for (int o = 0; o < 2; o++) {
             boolean ordenar = (o == 1);
-
             for (int p = 0; p < 2; p++) {
                 boolean activarPoda = (p == 1);
 
                 // Verificamos primero las soluciones.
-                long una = resolver(mapa, m, activarPoda, false,
-                        ordenar, true);
+                long una = resolver(mapa, m, activarPoda, false, ordenar, true);
                 long nodosUna = nodos;
 
-                long todas = resolver(mapa, m, activarPoda, true,
-                        ordenar, true);
+                long todas = resolver(mapa, m, activarPoda, true, ordenar, true);
                 long nodosTodas = nodos;
 
                 if (una != unaEsperada || todas != solucionesEsperadas) {
@@ -287,18 +278,14 @@ public class ColoniaSuprema {
                 }
 
                 // Medimos sin verificaciones.
-                double tiempoUna = medirTiempoMedio(mapa, m, activarPoda,
-                        ordenar, false, unaEsperada, REPETICIONES);
-                double tiempoTodas = medirTiempoMedio(mapa, m, activarPoda,
-                        ordenar, true, solucionesEsperadas, REPETICIONES);
+                double tiempoUna = medirTiempoMedio(mapa, m, activarPoda, ordenar, false, unaEsperada, REPETICIONES);
+                double tiempoTodas = medirTiempoMedio(mapa, m, activarPoda, ordenar, true, solucionesEsperadas, REPETICIONES);
 
                 String etiquetaOrden = ordenar ? "SI" : "NO";
                 String etiquetaPoda = activarPoda ? "SI" : "NO";
 
-                String filaUna = String.format(Locale.US,
-                        "%d,%d,%s,%s,%s,%d,%d,%.2f",
-                        mapa.length, m, etiquetaOrden, etiquetaPoda, "UNA",
-                        una, nodosUna, tiempoUna);
+                String filaUna = String.format(Locale.US, "%d,%d,%s,%s,%s,%d,%d,%.2f", mapa.length, m,
+                        etiquetaOrden, etiquetaPoda, "UNA", una, nodosUna, tiempoUna);
                 Datos.escribirEnCsv(true, rutaCsv, filaUna);
 
                 String filaTodas = String.format(Locale.US,
@@ -313,10 +300,10 @@ public class ColoniaSuprema {
     public static void main(String[] args) {
 
         int[][] mapa = {
-            {5, 3, 7, 4},
-            {6, 2, 1, 5},
-            {9, 3, 2, 8},
-            {4, 6, 5, 1}
+                {5, 3, 7, 4},
+                {6, 2, 1, 5},
+                {9, 3, 2, 8},
+                {4, 6, 5, 1}
         };
 
         int m = 15;

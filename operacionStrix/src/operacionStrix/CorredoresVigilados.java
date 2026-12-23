@@ -5,11 +5,15 @@ import java.util.Map;
 
 public class CorredoresVigilados {
     private static int mejorCoste = Integer.MAX_VALUE;
+    private static int nSoluciones = 0;
     private static boolean[][] visitado;
     private static boolean[][] interseccion;
 
+    public static int getnSoluciones() {
+        return nSoluciones;
+    }
+
     public static boolean[][] encontrarCamino(int[][] mapa, boolean poda) {
-        // Validación NxN al inicio
         if (mapa == null) throw new IllegalArgumentException("El mapa no puede ser nulo");
         if (mapa.length == 0) throw new IllegalArgumentException("El mapa no puede estar vacío");
         if (mapa[0] == null) throw new IllegalArgumentException("Las filas del mapa no pueden ser nulas");
@@ -18,6 +22,7 @@ public class CorredoresVigilados {
         int sizeMapa = mapa.length;
         int costeMin = getMin(mapa);
 
+        nSoluciones = 0;
         interseccion = new boolean[sizeMapa][sizeMapa];
         for (int i = 0; i < sizeMapa; i++)
             for (int j = 0; j < sizeMapa; j++)
@@ -31,7 +36,6 @@ public class CorredoresVigilados {
         else
             mejorCoste = Integer.MAX_VALUE;
 
-        // Backtracking
         encontrarCamino_bt(mapa, mapa[0][0], sizeMapa, costeMin, 0, 0, poda);
 
         return interseccion;
@@ -40,11 +44,14 @@ public class CorredoresVigilados {
     private static void encontrarCamino_bt(int[][] mapa, int costeAcumulado, int sizeMapa, int costeMin,
                                            int i, int j, boolean poda) {
         if (i == sizeMapa - 1 && j == sizeMapa - 1) {
+            // Si encontramos algo mejor, descaretamos todo
             if (costeAcumulado < mejorCoste) {
                 mejorCoste = costeAcumulado;
                 copy(visitado, interseccion);
+                nSoluciones = 1;
             } else if (costeAcumulado == mejorCoste) {
                 interseccion(interseccion, visitado, interseccion);
+                nSoluciones++;
             }
             return;
         }
@@ -61,10 +68,10 @@ public class CorredoresVigilados {
 
             if (fueraMapa(newI, newJ, sizeMapa) || visitado[newI][newJ]) continue;
 
-            // Calcular el coste de esta nueva celda
+            // Coste de celda nueva
             int g = costeAcumulado + mapa[newI][newJ];
             int h = heuristica(newI, newJ, sizeMapa, costeMin);
-            int f = g + h; // No recalculamos g
+            int f = g + h;
 
             if (poda && f > mejorCoste) continue;
 
@@ -75,12 +82,12 @@ public class CorredoresVigilados {
     }
 
     /**
-     * Calcula una solución inicial mediante greedy, para ser usada como cota superior en el algoritmo de poda.
+     * Calcula una solución inicial
      *
      * @param mapa     El mapa del entorno representado como matriz de enteros
      * @param sizeMapa El tamaño del mapa (NxN)
      * @param costeMin El valor mínimo encontrado en el mapa
-     * @return El costo total del camino encontrado con el enfoque greedy
+     * @return El costo total del camino encontrado
      */
     private static int calcularSolucionInicialParaPoda(int[][] mapa, int sizeMapa, int costeMin) {
         if (mapa == null) throw new IllegalArgumentException("El mapa no puede ser nulo");
@@ -109,7 +116,6 @@ public class CorredoresVigilados {
             while (!encontrado) {
                 Direccion mejor = calcularMejorDireccion(costeDireccional);
 
-                // Actualizar costeAcumulado y visitado
                 switch (mejor) {
                     case ARRIBA -> {
                         if (i - 1 >= 0 && !visitadoLocal[i - 1][j]) {
@@ -136,7 +142,7 @@ public class CorredoresVigilados {
                         } else costeDireccional.remove(Direccion.DERECHA);
                     }
                     case null, default -> {
-                        //System.out.println("Descartamos Greedy");
+                        // Descartamos Greedy
                         return Integer.MAX_VALUE;
                     }
                 }
@@ -206,12 +212,11 @@ public class CorredoresVigilados {
         return mejorDireccion;
     }
 
+    // ====== Funciones Auxiliares ======
+
     private static boolean fueraMapa(int i, int j, int sizeMapa) {
         return i < 0 || i >= sizeMapa || j < 0 || j >= sizeMapa;
     }
-
-    // ====== Funciones Auxiliares ======
-    // Todo: deberiamos hacer su propia clase?
 
     private static int getMin(int[][] mapa) {
         int min = Integer.MAX_VALUE;

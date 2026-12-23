@@ -53,12 +53,11 @@ public class RutaMaestra {
 
             if (fueraMapa(newI, newJ, sizeMapa) || visitado[newI][newJ]) continue;
 
-            // Calcular el coste de esta nueva celda
             int g = costeAcumulado + mapa[newI][newJ];
             int h = heuristica(newI, newJ, sizeMapa, costeMin);
-            int f = g + h; // No recalculamos g
+            int f = g + h;
 
-            if (poda && f > mejorCoste) continue;
+            if (poda && f >= mejorCoste) continue;
 
             visitado[newI][newJ] = true;
             encontrarCamino_bt(mapa, g, sizeMapa, costeMin, newI, newJ, poda);
@@ -100,7 +99,6 @@ public class RutaMaestra {
             while (!encontrado) {
                 Direccion mejor = calcularMejorDireccion(costeDireccional);
 
-                // Actualizar costeAcumulado y visitado
                 switch (mejor) {
                     case ARRIBA -> {
                         if (!visitadoLocal[i - 1][j]) {
@@ -127,7 +125,7 @@ public class RutaMaestra {
                         } else costeDireccional.remove(Direccion.DERECHA);
                     }
                     case null, default -> {
-                        // System.out.println("Nos hemos quedado encerradas?");
+                        // Descartar Greedy
                         return Integer.MAX_VALUE;
                     }
                 }
@@ -197,12 +195,11 @@ public class RutaMaestra {
         return mejorDireccion;
     }
 
+    // ====== Funciones Auxiliares ======
+
     private static boolean fueraMapa(int i, int j, int sizeMapa) {
         return i < 0 || i >= sizeMapa || j < 0 || j >= sizeMapa;
     }
-
-    // ====== Funciones Auxiliares ======
-    // Todo: deberiamos hacer su propia clase?
 
     private static int getMin(int[][] mapa) {
         int min = Integer.MAX_VALUE;

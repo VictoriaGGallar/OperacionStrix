@@ -58,29 +58,6 @@ public class Visualizacion {
         }
     }
 
-    /**
-     * Versión completa para la entrega: muestra también los resultados.
-     * costeFinal = -1 si no existe solución.
-     * numeroSoluciones = -1 si no procede indicar el número de soluciones.
-     */
-    public static void imprimirMapa(int[][] mapa, int[][] seleccion,
-            int[][] camaras, int[] alimento, int[] inicio,
-            int[] destino, boolean emojis, long costeFinal,
-            long numeroSoluciones) {
-
-        imprimirMapa(mapa, seleccion, camaras, alimento, inicio, destino, emojis);
-
-        if (costeFinal >= 0) {
-            System.out.println("Coste final: " + costeFinal);
-        } else {
-            System.out.println("Coste final: no disponible (sin solución)");
-        }
-
-        if (numeroSoluciones >= 0) {
-            System.out.println("Número de soluciones encontradas: " + numeroSoluciones);
-        }
-    }
-
     private static void imprimirLeyenda(boolean emojis) {
         System.out.println("Leyenda:");
         System.out.println(representarSimbolo('I', emojis) + " Inicio | "
@@ -108,14 +85,25 @@ public class Visualizacion {
             }
         }
     }
+
     private static String obtenerEmoji(char simbolo) {
-        switch (simbolo) {
-            case 'I': return "🚩";
-            case 'F': return "🎯";
-            case '*': return "🐜";
-            case 'C': return "✴️";
-            case 'A': return "📦";
-            default:  return "🟫";
+        return switch (simbolo) {
+            case 'I' -> "🚩";
+            case 'F' -> "🎯";
+            case '*' -> "🐜";
+            case 'C' -> "✴️";
+            case 'A' -> "📦";
+            default -> "🟫";
+        };
+    }
+
+    public static void imprimirCamino(boolean[][] camino, String title) {
+        System.out.printf("=== %s ===%n", title);
+
+        for(boolean[] i :  camino) {
+            for (boolean j : i)
+                System.out.printf("%s ", j ? "🐜" : "🟫");
+            System.out.println();
         }
     }
 }

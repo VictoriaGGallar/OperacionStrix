@@ -4,8 +4,11 @@ import java.util.Random;
 
 public class Experimentos {
     private static final Random RANDOM = new Random(Long.parseLong("DanielaBock", 36));
-    private static final int ITERACIONES = 3;
+    private static final int ITERACIONES = 4;
 
+    /**
+     * Genera un mapa de un tamaño dado, con celdas de coste 1~9
+     */
     public static int[][] genMapa(int size) {
         int[][] map = new int[size][size];
 
@@ -16,6 +19,9 @@ public class Experimentos {
         return map;
     }
 
+    /**
+     * Calentamiento para la JVM
+     */
     public static void calentamiento() {
         for (int i = 0; i < 4; i++) {
             int[][] mapa = genMapa(5);
@@ -29,13 +35,13 @@ public class Experimentos {
     /**
      * Mide el tiempo en calcular el camino óptimo usando RutaMaestra
      */
-    public static double medirRutaMaestra(int[][] mapa) {
+    public static double medirRutaMaestra(int[][] mapa, boolean poda) {
         double tiempoTotal = 0;
 
         for (int i = 0; i < ITERACIONES; i++) {
-            
+
             long inicio = System.nanoTime();
-            RutaMaestra.encontrarCamino(mapa, true);
+            RutaMaestra.encontrarCamino(mapa, poda);
             long fin = System.nanoTime();
 
             tiempoTotal += fin - inicio;
@@ -43,17 +49,17 @@ public class Experimentos {
 
         return tiempoTotal / ITERACIONES / 1_000_000;
     }
-    
+
     /**
      * Mide el tiempo en calcular el camino óptimo usando CorredoresVigilados
      */
-    public static double medirCorredoresVigilados(int[][] mapa) {
+    public static double medirCorredoresVigilados(int[][] mapa, boolean poda) {
         double tiempoTotal = 0;
 
         for (int i = 0; i < ITERACIONES; i++) {
-            
+
             long inicio = System.nanoTime();
-            CorredoresVigilados.encontrarCamino(mapa, true);
+            CorredoresVigilados.encontrarCamino(mapa, poda);
             long fin = System.nanoTime();
 
             tiempoTotal += fin - inicio;
@@ -61,19 +67,17 @@ public class Experimentos {
 
         return tiempoTotal / ITERACIONES / 1_000_000;
     }
-    
+
     /**
      * Mide el tiempo en resolver usando ColoniaSuprema
      */
     public static double medirColoniaSuprema(int[][] mapa, boolean todas, boolean ordenar) {
-        String sizeStr = String.format("%dx%d", mapa.length, mapa[0].length);
-        
         double tiempoTotal = 0;
 
         for (int i = 0; i < ITERACIONES; i++) {
-            
+
             long inicio = System.nanoTime();
-            ColoniaSuprema.resolver(mapa, 15, true, todas, ordenar,false);
+            ColoniaSuprema.resolver(mapa, 15, true, todas, ordenar, false);
             long fin = System.nanoTime();
 
             tiempoTotal += fin - inicio;
