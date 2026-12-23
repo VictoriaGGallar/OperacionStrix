@@ -23,10 +23,9 @@ public class Main {
 
         try {
             Path csvPath = Path.of(rutaCsv);
-            if (Files.notExists(csvPath) || Files.size(csvPath) == 0) {
                 Datos.escribirEnCsv(false, rutaCsv,
                         "Tamano,RutaMaestra,CorredoresVigilados,ColoniaSupremaTT,ColoniaSupremaTF,ColoniaSupremaFT,ColoniaSupremaFF");
-            }
+            
 
             for (int tam : tamanios) {
                 int[][] mapa = Experimentos.genMapa(tam);

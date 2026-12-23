@@ -21,8 +21,8 @@ public class Experimentos {
             int[][] mapa = genMapa(5);
             RutaMaestra.encontrarCamino(mapa, true);
             CorredoresVigilados.encontrarCamino(mapa, true);
-            ColoniaSuprema.resolver(mapa, 15, true, true, false, true, true);
-            ColoniaSuprema.resolver(mapa, 15, true, false, false, true, true);
+            ColoniaSuprema.resolver(mapa, 15, true, true, false, true);
+            ColoniaSuprema.resolver(mapa, 15, true, false, false, true);
         }
     }
 
@@ -73,7 +73,7 @@ public class Experimentos {
         for (int i = 0; i < ITERACIONES; i++) {
             
             long inicio = System.nanoTime();
-            ColoniaSuprema.resolver(mapa, 15, true, todas, false, ordenar, true);
+            ColoniaSuprema.resolver(mapa, 15, true, todas, ordenar,false);
             long fin = System.nanoTime();
 
             tiempoTotal += fin - inicio;
